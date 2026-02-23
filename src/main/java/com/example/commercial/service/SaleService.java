@@ -14,6 +14,7 @@ import com.example.commercial.demo.Sale;
 import com.example.commercial.dto.PurchaseRequestDto;
 import com.example.commercial.dto.SaleRequestDto;
 import com.example.commercial.dto.SaleResponseDto;
+import com.example.commercial.exception.CustomerNotFoundException;
 import com.example.commercial.repository.CustomerRepository;
 import com.example.commercial.repository.ProductRepository;
 import com.example.commercial.repository.SaleRepository;
@@ -36,7 +37,7 @@ public class SaleService {
     public SaleResponseDto create(SaleRequestDto saleRequestDto)
     {
 
-        Customer customer = customerRepository.findById(saleRequestDto.getCustomerId()).orElseThrow(()->new RuntimeException("customer not found"));
+        Customer customer = customerRepository.findById(saleRequestDto.getCustomerId()).orElseThrow(()->new CustomerNotFoundException("customer not found"));
        
         int finalQuantity = 0;
         double finalAmount = 0;
@@ -49,12 +50,12 @@ public class SaleService {
         sale.setCustomer(customer);
         for(PurchaseRequestDto item : saleRequestDto.getPurchaseRequestDtos())
         {
-             Product product = productRepository.findById(item.getProductId()).orElseThrow(()-> new RuntimeException("product not found"));
+             Product product = productRepository.findById(item.getProductId()).orElseThrow(()-> new CustomerNotFoundException("product not found"));
             
              
              if(product.getQuantityAvailable() < item.getQuantityBought())
              {
-                throw new RuntimeException("stock not avalaible");
+                throw new CustomerNotFoundException("stock not avalaible");
              }
              product.setQuantityAvailable(product.getQuantityAvailable() - item.getQuantityBought());
              productRepository.save(product);

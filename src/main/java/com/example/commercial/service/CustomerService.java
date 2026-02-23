@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.example.commercial.demo.Customer;
 import com.example.commercial.dto.CustomerRequestDto;
 import com.example.commercial.dto.CustomerResponseDto;
+import com.example.commercial.exception.CustomerNotFoundException;
 import com.example.commercial.repository.CustomerRepository;
 
 @Service
@@ -42,7 +43,7 @@ public class CustomerService {
 
     public CustomerResponseDto update(CustomerRequestDto customerRequestDto, Long id)
     {
-        Customer customer = customerRepository.findById(id).orElseThrow(()->new RuntimeException());
+        Customer customer = customerRepository.findById(id).orElseThrow(()->new CustomerNotFoundException("customer not found"));
 
         customer.setCustomerName(customerRequestDto.getCustomerName());
         customer.setCustomerAddress(customerRequestDto.getCustomerAddress());

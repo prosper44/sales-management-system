@@ -10,6 +10,7 @@ import com.example.commercial.demo.Product;
 import com.example.commercial.demo.Purchase;
 import com.example.commercial.dto.PurchaseRequestDto;
 import com.example.commercial.dto.PurchaseResponseDto;
+import com.example.commercial.exception.CustomerNotFoundException;
 import com.example.commercial.repository.ProductRepository;
 import com.example.commercial.repository.PurchaseRepository;
 
@@ -28,8 +29,10 @@ public class PurchaseService {
     @Transactional
     public PurchaseResponseDto create(PurchaseRequestDto purchaseRequestDto)
     {
-        Product product = productRepository.findById(purchaseRequestDto.getProductId()).orElseThrow(()->new RuntimeException("product not found"));
-
+        if( productRepository.findById(purchaseRequestDto.getProductId()).isEmpty())
+            throw new CustomerNotFoundException("customer not found");
+        
+        Product product = productRepository.findById(purchaseRequestDto.getProductId()).get();
         Purchase purchase = new Purchase();
 
         if(product.getQuantityAvailable() < purchaseRequestDto.getQuantityBought())
